@@ -20,6 +20,12 @@
       font-family: sans-serif;
       color: #333;
     }
+    body {
+      visibility: hidden;
+    }
+     body.ready {
+     visibility: visible;
+    }
 
     .login-box {
       width: min(90%, 400px);
@@ -93,37 +99,39 @@
 <script>
   const WORKER_URL =
     "https://twilight-recipe-c188.iromiiina-system.workers.dev/";
-  window.addEventListener("DOMContentLoaded", async () => {
+ window.addEventListener("DOMContentLoaded", async () => {
   const token = sessionStorage.getItem("iromiina_token");
 
-  if (!token) return;
+  if (token) {
+    try {
+      const response = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          action: "getInitialData",
+          token: token
+        })
+      });
 
-  try {
-    const response = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        action: "getInitialData",
-        token: token
-      })
-    });
+      const result = await response.json();
 
-    const result = await response.json();
+      if (result.success) {
+        showDashboard(result.data);
+      } else {
+        sessionStorage.removeItem("iromiina_token");
+        sessionStorage.removeItem("iromiina_user");
+      }
 
-    if (result.success) {
-      showDashboard(result.data);
-    } else {
-      sessionStorage.removeItem("iromiina_token");
-      sessionStorage.removeItem("iromiina_user");
+    } catch (error) {
+      alert("ログイン状態を確認できませんでした。");
     }
-
-  } catch (error) {
-    alert("ログイン状態を確認できませんでした。");
   }
-});
 
+  document.body.classList.add("ready");
+});
+  
   document.getElementById("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -176,6 +184,7 @@ if (!initialData.success) {
 }
 
 showDashboard(initialData.data);
+      document.body.classList.add("ready");
     } catch (error) {
       alert("通信エラーが発生しました。");
     } finally {
@@ -354,13 +363,7 @@ function showDashboard(data) {
           padding: 20px;
         }
       }
-      body {
-  visibility: hidden;
-}
-
-body.ready {
-  visibility: visible;
-}
+ 
     </style>
 
     <main class="dashboard">
