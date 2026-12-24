@@ -455,9 +455,34 @@ function showDashboard(data) {
   document.getElementById("classroomFilter").addEventListener("change", renderTasks);
   document.getElementById("categoryFilter").addEventListener("change", renderTasks);
 
-  document.getElementById("refreshButton").addEventListener("click", () => {
-    location.reload();
-  });
+document.getElementById("refreshButton").addEventListener("click", async () => {
+  const token = sessionStorage.getItem("iromiina_token");
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        action: "getInitialData",
+        token: token
+      })
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+      alert(result.message || "更新に失敗しました。");
+      return;
+    }
+
+    showDashboard(result.data);
+
+  } catch (error) {
+    alert("通信エラーが発生しました。");
+  }
+});
 
   document.getElementById("addTaskButton").addEventListener("click", () => {
   const formArea = document.createElement("div");
