@@ -154,29 +154,316 @@ showDashboard(initialData.data);
     }
   });
 
-  function showDashboard(data) {
+  
+function showDashboard(data) {
+  const tasks = data.tasks || [];
+  const user = data.user || {};
+
   document.body.innerHTML = `
-    <main style="padding: 24px; font-family: sans-serif;">
+    <style>
+      body {
+        display: block;
+        min-height: 100vh;
+        background: #f4f5f7;
+        color: #333;
+        font-family: sans-serif;
+      }
+
+      .dashboard {
+        width: min(100%, 1100px);
+        margin: 0 auto;
+        padding: 28px 20px 60px;
+      }
+
+      .dashboard h1 {
+        text-align: left;
+        font-size: 28px;
+        margin-bottom: 8px;
+      }
+
+      .welcome {
+        color: #777;
+        margin-bottom: 24px;
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+
+      .filter-button {
+        width: auto;
+        margin: 0;
+        padding: 12px 18px;
+        background: white;
+        color: #FF6E00;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-size: 16px;
+      }
+
+      .filter-button.active {
+        background: #FFF0E5;
+        border-color: #FF6E00;
+        font-weight: bold;
+      }
+
+      .selects {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .selects select {
+        width: 100%;
+        padding: 15px;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        background: white;
+        font-size: 16px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+
+      .actions button {
+        width: auto;
+        margin: 0;
+        padding: 13px 18px;
+      }
+
+      .add-button {
+        background: #FF6E00;
+      }
+
+      .refresh-button {
+        background: #e9e9eb;
+        color: #333;
+      }
+
+      .task-card {
+        background: white;
+        border: 1px solid #ddd;
+        border-left: 7px solid #FF6E00;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 16px;
+      }
+
+      .task-card.overdue {
+        border-left-color: #d93636;
+      }
+
+      .task-card h2 {
+        font-size: 21px;
+        margin: 0 0 14px;
+      }
+
+      .status-label {
+        display: inline-block;
+        background: #eee;
+        border-radius: 20px;
+        padding: 7px 13px;
+        margin-bottom: 14px;
+        font-size: 14px;
+      }
+
+      .task-info {
+        color: #777;
+        line-height: 1.9;
+        font-size: 15px;
+      }
+
+      .memo {
+        background: #f5f5f5;
+        padding: 18px;
+        border-radius: 10px;
+        margin-top: 16px;
+        white-space: pre-wrap;
+      }
+
+      .task-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .task-actions button {
+        width: auto;
+        margin: 0;
+        background: #e9e9eb;
+        color: #333;
+        padding: 12px 18px;
+      }
+
+      .empty {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        color: #777;
+        text-align: center;
+      }
+
+      @media (max-width: 600px) {
+        .dashboard {
+          padding: 22px 16px 50px;
+        }
+        .dashboard h1 {
+          text-align: left;
+        }
+        .filter-button {
+          padding: 11px 14px;
+          font-size: 15px;
+        }
+        .task-card {
+          padding: 20px;
+        }
+      }
+    </style>
+
+    <main class="dashboard">
       <h1>イロミーナβ</h1>
-      <p>こんにちは、${escapeHTML(data.user.name)} さん</p>
-      <h2>業務一覧</h2>
-      <p>登録されている業務：${data.tasks.length}件</p>
+      <p class="welcome">
+        こんにちは、${escapeHTML(user.name || "")} さん
+      </p>
+
+      <div class="filters">
+        <button class="filter-button active" data-filter="すべて">すべて</button>
+        <button class="filter-button" data-filter="未対応">未対応 <span id="count-new">0</span></button>
+        <button class="filter-button" data-filter="対応中">対応中 <span id="count-progress">0</span></button>
+        <button class="filter-button" data-filter="完了">完了 <span id="count-done">0</span></button>
+        <button class="filter-button" data-filter="自分の担当">自分の担当</button>
+      </div>
+
+      <div class="selects">
+        <select id="classroomFilter">
+          <option value="">全教室</option>
+          ${(data.classrooms || []).map(item =>
+            `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
+          ).join("")}
+        </select>
+
+        <select id="categoryFilter">
+          <option value="">全業務</option>
+          ${(data.categories || []).map(item =>
+            `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
+          ).join("")}
+        </select>
+      </div>
+
+      <div class="actions">
+        <button class="add-button" id="addTaskButton">＋ 業務を追加</button>
+        <button class="refresh-button" id="refreshButton">↻ 更新</button>
+      </div>
+
       <div id="taskList"></div>
     </main>
   `;
 
-  const taskList = document.getElementById("taskList");
+  let currentFilter = "すべて";
 
-  if (data.tasks.length === 0) {
-    taskList.textContent = "現在、登録されている業務はありません。";
-    return;
+  function renderTasks() {
+    const classroom = document.getElementById("classroomFilter").value;
+    const category = document.getElementById("categoryFilter").value;
+
+    const counts = {
+      "未対応": tasks.filter(t => t.status === "未対応").length,
+      "対応中": tasks.filter(t => t.status === "対応中").length,
+      "完了": tasks.filter(t => t.status === "完了").length
+    };
+
+    document.getElementById("count-new").textContent = counts["未対応"];
+    document.getElementById("count-progress").textContent = counts["対応中"];
+    document.getElementById("count-done").textContent = counts["完了"];
+
+    const filtered = tasks.filter(task => {
+      if (currentFilter === "自分の担当" && task.assignee !== user.name) return false;
+      if (["未対応", "対応中", "完了"].includes(currentFilter) &&
+          task.status !== currentFilter) return false;
+      if (classroom && task.classroom !== classroom) return false;
+      if (category && task.category !== category) return false;
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      if (a.status === "完了" && b.status !== "完了") return 1;
+      if (a.status !== "完了" && b.status === "完了") return -1;
+      return String(a.deadline || "9999").localeCompare(String(b.deadline || "9999"));
+    });
+
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="empty">該当する業務はありません。</div>';
+      return;
+    }
+
+    filtered.forEach(task => {
+      const card = document.createElement("article");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const deadline = task.deadline ? new Date(task.deadline) : null;
+      const overdue = deadline && deadline < today && task.status !== "完了";
+
+      card.className = "task-card" + (overdue ? " overdue" : "");
+
+      const title = document.createElement("h2");
+      title.textContent = task.content || "（内容未入力）";
+      card.appendChild(title);
+
+      const status = document.createElement("span");
+      status.className = "status-label";
+      status.textContent = task.status || "";
+      card.appendChild(status);
+
+      const info = document.createElement("div");
+      info.className = "task-info";
+      info.textContent =
+        `${task.classroom || ""} ／ ${task.category || ""}\n` +
+        `担当：${task.assignee || "未設定"}\n` +
+        `期限：${task.deadline || "未設定"}${overdue ? " ⚠ 期限超過" : ""}\n` +
+        `最終更新：${task.updatedAt || ""}（${task.updatedBy || ""}）`;
+      card.appendChild(info);
+
+      if (task.memo) {
+        const memo = document.createElement("div");
+        memo.className = "memo";
+        memo.textContent = task.memo;
+        card.appendChild(memo);
+      }
+
+      list.appendChild(card);
+    });
   }
 
-  data.tasks.forEach(task => {
-    const item = document.createElement("p");
-    item.textContent = task.content || "";
-    taskList.appendChild(item);
+  document.querySelectorAll(".filter-button").forEach(button => {
+    button.addEventListener("click", () => {
+      currentFilter = button.dataset.filter;
+      document.querySelectorAll(".filter-button").forEach(b =>
+        b.classList.toggle("active", b === button)
+      );
+      renderTasks();
+    });
   });
+
+  document.getElementById("classroomFilter").addEventListener("change", renderTasks);
+  document.getElementById("categoryFilter").addEventListener("change", renderTasks);
+
+  document.getElementById("refreshButton").addEventListener("click", () => {
+    location.reload();
+  });
+
+  document.getElementById("addTaskButton").addEventListener("click", () => {
+    alert("業務追加機能は次のステップでつなぎます。");
+  });
+
+  renderTasks();
 }
 
 function escapeHTML(value) {
