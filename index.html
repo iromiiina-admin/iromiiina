@@ -127,7 +127,25 @@
       sessionStorage.setItem("iromiina_token", result.data.token);
       sessionStorage.setItem("iromiina_user", JSON.stringify(result.data.user));
 
-      alert("ログイン成功！");
+      const initialResponse = await fetch(WORKER_URL, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    action: "getInitialData",
+    token: result.data.token
+  })
+});
+
+const initialData = await initialResponse.json();
+
+if (!initialData.success) {
+  alert(initialData.message || "データの取得に失敗しました。");
+  return;
+}
+
+showDashboard(initialData.data);
     } catch (error) {
       alert("通信エラーが発生しました。");
     } finally {
@@ -136,6 +154,41 @@
     }
   });
 </script>
+
+  function showDashboard(data) {
+  document.body.innerHTML = `
+    <main style="padding: 24px; font-family: sans-serif;">
+      <h1>イロミーナβ</h1>
+      <p>こんにちは、${escapeHTML(data.user.name)} さん</p>
+      <h2>業務一覧</h2>
+      <p>登録されている業務：${data.tasks.length}件</p>
+      <div id="taskList"></div>
+    </main>
+  `;
+
+  const taskList = document.getElementById("taskList");
+
+  if (data.tasks.length === 0) {
+    taskList.textContent = "現在、登録されている業務はありません。";
+    return;
+  }
+
+  data.tasks.forEach(task => {
+    const item = document.createElement("p");
+    item.textContent = task.content || "";
+    taskList.appendChild(item);
+  });
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
 
 </body>
 </html>
