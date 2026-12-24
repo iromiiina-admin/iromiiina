@@ -93,6 +93,36 @@
 <script>
   const WORKER_URL =
     "https://twilight-recipe-c188.iromiiina-system.workers.dev/";
+  window.addEventListener("DOMContentLoaded", async () => {
+  const token = sessionStorage.getItem("iromiina_token");
+
+  if (!token) return;
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        action: "getInitialData",
+        token: token
+      })
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      showDashboard(result.data);
+    } else {
+      sessionStorage.removeItem("iromiina_token");
+      sessionStorage.removeItem("iromiina_user");
+    }
+
+  } catch (error) {
+    alert("ログイン状態を確認できませんでした。");
+  }
+});
 
   document.getElementById("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
