@@ -1,44 +1,93 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>イロミーナβ 接続テスト</title>
+  <title>イロミーナβ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f4f5f7;
+      font-family: sans-serif;
+      color: #333;
+    }
+
+    .login-box {
+      width: min(90%, 400px);
+      padding: 40px 30px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 28px;
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      margin-bottom: 32px;
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 28px;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #526b82;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #40576d;
+    }
+  </style>
 </head>
 <body>
-  <h1>イロミーナβ</h1>
-  <button id="test">接続テスト</button>
-  <p id="result">未確認</p>
+  <main class="login-box">
+    <h1>イロミーナβ</h1>
+    <p class="subtitle">業務管理システム</p>
 
-  <script>
-    const WORKER_URL =
-      "https://twilight-recipe-c188.iromiiina-system.workers.dev/";
+    <form id="loginForm">
+      <label for="loginId">ログインID</label>
+      <input id="loginId" type="text" autocomplete="username" required>
 
-    document.getElementById("test").onclick = async () => {
-      const result = document.getElementById("result");
-      result.textContent = "接続確認中…";
+      <label for="password">パスワード</label>
+      <input id="password" type="password" autocomplete="current-password" required>
 
-      try {
-        const response = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            action: "healthCheck"
-          })
-        });
-
-        const data = await response.json();
-
-        result.textContent = data.success
-          ? data.data.message
-          : "エラー：" + data.message;
-
-      } catch (error) {
-        result.textContent = "通信エラー：" + error.message;
-      }
-    };
-  </script>
+      <button type="submit">ログイン</button>
+    </form>
+  </main>
 </body>
 </html>
