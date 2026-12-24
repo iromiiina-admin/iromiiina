@@ -459,9 +459,96 @@ function showDashboard(data) {
     location.reload();
   });
 
-  document.getElementById("addTaskButton").addEventListener("click", () => {
-    alert("業務追加機能は次のステップでつなぎます。");
-  });
+
+document.getElementById("addTaskButton").addEventListener("click", () => {
+  const formArea = document.createElement("div");
+
+  formArea.id = "taskFormArea";
+  formArea.innerHTML = `
+    <div style="
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.45);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:16px;
+      z-index:1000;
+    ">
+      <div style="
+        background:white;
+        width:100%;
+        max-width:500px;
+        max-height:90vh;
+        overflow-y:auto;
+        padding:24px;
+        border-radius:16px;
+      ">
+        <h2>業務を追加</h2>
+
+        <form id="newTaskForm">
+          <label>教室</label>
+          <select id="newClassroom" required>
+            <option value="">選択してください</option>
+            ${data.classrooms.map(item =>
+              `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
+            ).join("")}
+          </select>
+
+          <label>区分</label>
+          <select id="newCategory" required>
+            <option value="">選択してください</option>
+            ${data.categories.map(item =>
+              `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
+            ).join("")}
+          </select>
+
+          <label>業務内容</label>
+          <input id="newContent" required>
+
+          <label>担当者</label>
+          <select id="newAssignee" required>
+            <option value="">選択してください</option>
+            ${data.teachers.map(teacher =>
+              `<option value="${escapeHTML(teacher.name)}">${escapeHTML(teacher.name)}</option>`
+            ).join("")}
+          </select>
+
+          <label>期限</label>
+          <input id="newDeadline" type="date">
+
+          <label>状態</label>
+          <select id="newStatus">
+            ${data.statuses.map(status =>
+              `<option value="${escapeHTML(status)}">${escapeHTML(status)}</option>`
+            ).join("")}
+          </select>
+
+          <label>メモ</label>
+          <textarea id="newMemo" rows="4"></textarea>
+
+          <button type="submit">登録する</button>
+          <button type="button" id="cancelTaskForm"
+            style="background:#ddd;color:#333;margin-top:10px;">
+            キャンセル
+          </button>
+        </form>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(formArea);
+
+  document.getElementById("cancelTaskForm").onclick = () => {
+    formArea.remove();
+  };
+
+  document.getElementById("newTaskForm").onsubmit = event => {
+    event.preventDefault();
+    alert("登録処理は次のステップでつなぎます。");
+  };
+});
+
 
   renderTasks();
 }
