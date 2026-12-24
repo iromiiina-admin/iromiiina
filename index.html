@@ -89,5 +89,53 @@
       <button type="submit">ログイン</button>
     </form>
   </main>
+  
+<script>
+  const WORKER_URL =
+    "https://twilight-recipe-c188.iromiiina-system.workers.dev/";
+
+  document.getElementById("loginForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const loginId = document.getElementById("loginId").value.trim();
+    const password = document.getElementById("password").value;
+    const button = event.target.querySelector("button");
+
+    button.disabled = true;
+    button.textContent = "ログイン中…";
+
+    try {
+      const response = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          action: "login",
+          loginId: loginId,
+          password: password
+        })
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        alert(result.message || "ログインできませんでした。");
+        return;
+      }
+
+      sessionStorage.setItem("iromiina_token", result.data.token);
+      sessionStorage.setItem("iromiina_user", JSON.stringify(result.data.user));
+
+      alert("ログイン成功！");
+    } catch (error) {
+      alert("通信エラーが発生しました。");
+    } finally {
+      button.disabled = false;
+      button.textContent = "ログイン";
+    }
+  });
+</script>
+
 </body>
 </html>
