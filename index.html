@@ -20,12 +20,16 @@
       font-family: sans-serif;
       color: #333;
     }
-    body {
-  visibility: hidden;
+ body:not(.ready) .login-box {
+  display: none;
 }
 
-body.ready {
-  visibility: visible;
+body:not(.ready) .loading-screen {
+  display: flex;
+}
+
+body.ready .loading-screen {
+  display: none;
 }
 
     .login-box {
