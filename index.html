@@ -485,19 +485,19 @@ function showDashboard(data) {
       </div>
 
       <div class="selects">
-        <select id="classroomFilter">
-          <option value="">全教室</option>
-          ${(data.classrooms || []).map(item =>
-            `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
-          ).join("")}
-        </select>
+  <select id="classroomFilter">
+    <option value="">全教室</option>
+    ${(data.classrooms || []).map(item =>
+      `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
+    ).join("")}
+  </select>
 
         <select id="categoryFilter">
-          <option value="">全業務</option>
-          ${(data.categories || []).map(item =>
-            `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
-          ).join("")}
-        </select>
+  <option value="">全業務</option>
+  ${(data.categories || []).map(item =>
+    `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
+  ).join("")}
+</select>
       </div>
 
       <div class="actions">
@@ -586,8 +586,8 @@ function showDashboard(data) {
       editButton.textContent = "編集";
       editButton.className = "edit-button";
       card.appendChild(editButton);
-      editButton.addEventListener("click", () => {
-  alert("編集する業務：" + task.content);
+     editButton.addEventListener("click", () => {
+  openTaskForm(task);
 });
       list.appendChild(card);
     });
@@ -605,6 +605,9 @@ function showDashboard(data) {
 
   document.getElementById("classroomFilter").addEventListener("change", renderTasks);
   document.getElementById("categoryFilter").addEventListener("change", renderTasks);
+  document.getElementById("addTaskButton").addEventListener("click", () => {
+  openTaskForm();
+});
 
 document.getElementById("refreshButton").addEventListener("click", async () => {
   const token = sessionStorage.getItem("iromiina_token");
@@ -641,57 +644,59 @@ document.getElementById("refreshButton").addEventListener("click", async () => {
   }
 });
 
-  document.getElementById("addTaskButton").addEventListener("click", () => {
+function openTaskForm(editTask = null) {
   const formArea = document.createElement("div");
   formArea.id = "taskFormArea";
 
   formArea.innerHTML = `
       <div class="form-page">
       <div class="form-page-content">
-        <h2>業務を追加</h2>
+        <h2>${editTask ? "業務を編集" : "業務を追加"}</h2>
 
         <form id="newTaskForm">
           <label>教室</label>
           <select id="newClassroom" required>
             <option value="">選択してください</option>
-            ${(data.classrooms || []).map(item =>
-              `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
-            ).join("")}
+            ${(data.classrooms || []).map(item => {
+  const name = item.name || item;
+  return `<option value="${escapeHTML(name)}" ${editTask?.classroom === name ? "selected" : ""}>${escapeHTML(name)}</option>`;
+}).join("")}
           </select>
 
           <label>区分</label>
           <select id="newCategory" required>
             <option value="">選択してください</option>
-            ${(data.categories || []).map(item =>
-              `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
-            ).join("")}
+            ${(data.categories || []).map(item => {
+  const name = item.name || item;
+  return `<option value="${escapeHTML(name)}" ${editTask?.category === name ? "selected" : ""}>${escapeHTML(name)}</option>`;
+}).join("")}
           </select>
 
           <label>業務内容</label>
-          <input id="newContent" required>
-
+          <input id="newContent" value="${escapeHTML(editTask?.content || "")}" required>
+          
           <label>担当者</label>
           <select id="newAssignee" required>
             <option value="">選択してください</option>
             ${(data.teachers || []).map(teacher =>
-              `<option value="${escapeHTML(teacher.name)}">${escapeHTML(teacher.name)}</option>`
-            ).join("")}
+  `<option value="${escapeHTML(teacher.name)}" ${editTask?.assignee === teacher.name ? "selected" : ""}>${escapeHTML(teacher.name)}</option>`
+).join("")}
           </select>
 
           <label>期限</label>
-          <input id="newDeadline" type="date">
+          <input id="newDeadline" type="date" value="${escapeHTML(editTask?.deadline || "")}">
 
           <label>状態</label>
           <select id="newStatus">
             ${(data.statuses || []).map(status =>
-              `<option value="${escapeHTML(status)}">${escapeHTML(status)}</option>`
-            ).join("")}
+  `<option value="${escapeHTML(status)}" ${editTask?.status === status ? "selected" : ""}>${escapeHTML(status)}</option>`
+).join("")}
           </select>
 
           <label>メモ</label>
-          <textarea id="newMemo" rows="4"></textarea>
+          <textarea id="newMemo" rows="4">${escapeHTML(editTask?.memo || "")}</textarea>
 
-          <button type="submit">登録する</button>
+          <button type="submit">${editTask ? "変更を保存" : "登録する"}</button>
           <button type="button" id="cancelTaskForm"
             style="background:#ddd;color:#333;margin-top:10px;">
             キャンセル
@@ -735,10 +740,13 @@ document.getElementById("cancelTaskForm").addEventListener("click", () => {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          action: "addTask",
-          token: token,
-          task: task
-        })
+  action: editTask ? "updateTask" : "addTask",
+  token: token,
+  task: {
+    ...task,
+    ...(editTask ? { id: editTask.id } : {})
+  }
+})
       });
 
       const result = await response.json();
@@ -748,7 +756,7 @@ document.getElementById("cancelTaskForm").addEventListener("click", () => {
         return;
       }
 
-alert("業務を登録しました！");
+alert(editTask ? "業務を更新しました！" : "業務を登録しました！");
 formArea.remove();
 document.querySelector(".dashboard").style.display = "block";
 
@@ -774,11 +782,11 @@ document.querySelector(".dashboard").style.display = "block";
     } catch (error) {
       alert("通信エラーが発生しました。");
     } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = "登録する";
-    }
+  submitButton.disabled = false;
+  submitButton.textContent = editTask ? "変更を保存" : "登録する";
+}
   });
-});
+}
 
   renderTasks();
 }
