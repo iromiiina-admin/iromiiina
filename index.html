@@ -20,6 +20,13 @@
       font-family: sans-serif;
       color: #333;
     }
+    body {
+  visibility: hidden;
+}
+
+body.ready {
+  visibility: visible;
+}
 
     .login-box {
       width: min(90%, 400px);
@@ -95,6 +102,11 @@
     "https://twilight-recipe-c188.iromiiina-system.workers.dev/";
  window.addEventListener("DOMContentLoaded", async () => {
   const token = sessionStorage.getItem("iromiina_token");
+ 
+   if (!token) {
+  document.body.classList.add("ready");
+  return;
+}
 
   if (token) {
     try {
