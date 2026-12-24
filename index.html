@@ -459,11 +459,10 @@ function showDashboard(data) {
     location.reload();
   });
 
-
-document.getElementById("addTaskButton").addEventListener("click", () => {
+  document.getElementById("addTaskButton").addEventListener("click", () => {
   const formArea = document.createElement("div");
-
   formArea.id = "taskFormArea";
+
   formArea.innerHTML = `
     <div style="
       position:fixed;
@@ -490,7 +489,7 @@ document.getElementById("addTaskButton").addEventListener("click", () => {
           <label>教室</label>
           <select id="newClassroom" required>
             <option value="">選択してください</option>
-            ${data.classrooms.map(item =>
+            ${(data.classrooms || []).map(item =>
               `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
             ).join("")}
           </select>
@@ -498,7 +497,7 @@ document.getElementById("addTaskButton").addEventListener("click", () => {
           <label>区分</label>
           <select id="newCategory" required>
             <option value="">選択してください</option>
-            ${data.categories.map(item =>
+            ${(data.categories || []).map(item =>
               `<option value="${escapeHTML(item.name || item)}">${escapeHTML(item.name || item)}</option>`
             ).join("")}
           </select>
@@ -509,7 +508,7 @@ document.getElementById("addTaskButton").addEventListener("click", () => {
           <label>担当者</label>
           <select id="newAssignee" required>
             <option value="">選択してください</option>
-            ${data.teachers.map(teacher =>
+            ${(data.teachers || []).map(teacher =>
               `<option value="${escapeHTML(teacher.name)}">${escapeHTML(teacher.name)}</option>`
             ).join("")}
           </select>
@@ -519,7 +518,7 @@ document.getElementById("addTaskButton").addEventListener("click", () => {
 
           <label>状態</label>
           <select id="newStatus">
-            ${data.statuses.map(status =>
+            ${(data.statuses || []).map(status =>
               `<option value="${escapeHTML(status)}">${escapeHTML(status)}</option>`
             ).join("")}
           </select>
@@ -539,16 +538,79 @@ document.getElementById("addTaskButton").addEventListener("click", () => {
 
   document.body.appendChild(formArea);
 
-  document.getElementById("cancelTaskForm").onclick = () => {
+  document.getElementById("cancelTaskForm").addEventListener("click", () => {
     formArea.remove();
-  };
+  });
 
-  document.getElementById("newTaskForm").onsubmit = event => {
+  document.getElementById("newTaskForm").addEventListener("submit", async event => {
     event.preventDefault();
-    alert("登録処理は次のステップでつなぎます。");
-  };
-});
 
+    const submitButton = event.target.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "登録中…";
+
+    const token = sessionStorage.getItem("iromiina_token");
+
+    const task = {
+      classroom: document.getElementById("newClassroom").value,
+      category: document.getElementById("newCategory").value,
+      content: document.getElementById("newContent").value.trim(),
+      assignee: document.getElementById("newAssignee").value,
+      deadline: document.getElementById("newDeadline").value,
+      status: document.getElementById("newStatus").value,
+      memo: document.getElementById("newMemo").value.trim()
+    };
+
+    try {
+      const response = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          action: "addTask",
+          token: token,
+          task: task
+        })
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        alert(result.message || "登録に失敗しました。");
+        return;
+      }
+
+      alert("業務を登録しました！");
+      formArea.remove();
+
+      const refreshResponse = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          action: "getInitialData",
+          token: token
+        })
+      });
+
+      const refreshData = await refreshResponse.json();
+
+      if (refreshData.success) {
+        showDashboard(refreshData.data);
+      } else {
+        alert("登録は完了しましたが、一覧の更新に失敗しました。");
+      }
+
+    } catch (error) {
+      alert("通信エラーが発生しました。");
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "登録する";
+    }
+  });
+});
 
   renderTasks();
 }
