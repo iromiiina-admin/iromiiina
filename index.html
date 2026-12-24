@@ -539,6 +539,9 @@ function showDashboard(data) {
 
 document.getElementById("refreshButton").addEventListener("click", async () => {
   const token = sessionStorage.getItem("iromiina_token");
+    const button = document.getElementById("refreshButton");
+  button.disabled = true;
+  button.textContent = "更新中…";
 
   try {
     const response = await fetch(WORKER_URL, {
@@ -563,6 +566,9 @@ document.getElementById("refreshButton").addEventListener("click", async () => {
 
   } catch (error) {
     alert("通信エラーが発生しました。");
+  } finally {
+    button.disabled = false;
+    button.textContent = "↻ 更新";
   }
 });
 
