@@ -460,10 +460,13 @@ function showDashboard(data) {
 }
 
 .form-page-content input[type="date"] {
-  width: 100%;
+  width: 100% !important;
   max-width: 100%;
-  display: block;
   min-width: 0;
+  display: block;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 @media (max-width: 600px) {
