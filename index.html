@@ -510,10 +510,11 @@ function showDashboard(data) {
 </select>
       </div>
 
-      <div class="actions">
-        <button class="add-button" id="addTaskButton">＋ 業務を追加</button>
-        <button class="refresh-button" id="refreshButton">↻ 更新</button>
-      </div>
+<div class="actions">
+  <button class="add-button" id="addTaskButton">＋ 業務を追加</button>
+  <button class="refresh-button" id="refreshButton">↻ 更新</button>
+  <button class="refresh-button" id="archiveListButton">アーカイブ一覧</button>
+</div>
 
       <div id="taskList"></div>
     </main>
@@ -596,9 +597,84 @@ function showDashboard(data) {
       editButton.textContent = "編集";
       editButton.className = "edit-button";
       card.appendChild(editButton);
+      archiveButton.addEventListener("click", async () => {
+
+  const confirmed = confirm(
+    `「${task.content}」をアーカイブしますか？\n通常の一覧には表示されなくなります。`
+  );
+
+  if (!confirmed) return;
+
+  archiveButton.disabled = true;
+  archiveButton.textContent = "処理中…";
+
+  const token = sessionStorage.getItem("iromiina_token");
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        action: "archiveTask",
+        token: token,
+        task: {
+          id: task.id
+        }
+      })
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+      alert(result.message || "アーカイブに失敗しました。");
+      return;
+    }
+
+    alert("アーカイブしました！");
+
+    const refreshResponse = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        action: "getInitialData",
+        token: token
+      })
+    });
+
+    const refreshData = await refreshResponse.json();
+
+    if (refreshData.success) {
+      showDashboard(refreshData.data);
+    } else {
+      alert("アーカイブは完了しましたが、一覧の更新に失敗しました。");
+    }
+
+  } catch (error) {
+    alert("通信エラーが発生しました。");
+  } finally {
+    archiveButton.disabled = false;
+    archiveButton.textContent = "アーカイブ";
+  }
+
+});
      editButton.addEventListener("click", () => {
   openTaskForm(task);
 });
+      const canArchive =
+  user.role === "管理者" || task.assignee === user.name;
+
+if (canArchive) {
+  const archiveButton = document.createElement("button");
+  archiveButton.textContent = "アーカイブ";
+  archiveButton.className = "edit-button";
+  archiveButton.style.marginLeft = "8px";
+
+  card.appendChild(archiveButton);
+}
       list.appendChild(card);
     });
   }
@@ -617,6 +693,136 @@ function showDashboard(data) {
   document.getElementById("categoryFilter").addEventListener("change", renderTasks);
   document.getElementById("addTaskButton").addEventListener("click", () => {
   openTaskForm();
+});
+  document.getElementById("archiveListButton").addEventListener("click", () => {
+
+  const archivedTasks = data.archivedTasks || [];
+
+  const archiveArea = document.createElement("div");
+  archiveArea.id = "archiveArea";
+
+  archiveArea.innerHTML = `
+    <div class="form-page">
+      <div class="form-page-content">
+        <h2>アーカイブ一覧</h2>
+        <button type="button" id="backToDashboard"
+          style="background:#e9e9eb;color:#333;margin:10px 0 20px;">
+          ← 一覧に戻る
+        </button>
+        <div id="archivedTaskList"></div>
+      </div>
+    </div>
+  `;
+
+  document.querySelector(".dashboard").style.display = "none";
+  document.body.appendChild(archiveArea);
+
+  document.getElementById("backToDashboard").addEventListener("click", () => {
+    archiveArea.remove();
+    document.querySelector(".dashboard").style.display = "block";
+  });
+
+  const list = document.getElementById("archivedTaskList");
+
+  if (archivedTasks.length === 0) {
+    list.innerHTML = '<div class="empty">アーカイブされた業務はありません。</div>';
+    return;
+  }
+
+  archivedTasks.forEach(task => {
+    const card = document.createElement("article");
+    card.className = "task-card";
+
+    const title = document.createElement("h2");
+    title.textContent = task.content || "（内容未入力）";
+    card.appendChild(title);
+
+    const info = document.createElement("div");
+    info.className = "task-info";
+    info.textContent =
+      `${task.classroom || ""} ／ ${task.category || ""}\n` +
+      `担当：${task.assignee || "未設定"}\n` +
+      `アーカイブ日時：${task.archivedAt || ""}\n` +
+      `アーカイブ者：${task.archivedBy || ""}`;
+card.appendChild(info);
+
+const canRestore =
+  user.role === "管理者" || task.archivedBy === user.name;
+
+if (canRestore) {
+  const restoreButton = document.createElement("button");
+  restoreButton.textContent = "元に戻す";
+  restoreButton.className = "edit-button";
+
+  card.appendChild(restoreButton);
+
+  restoreButton.addEventListener("click", async () => {
+
+    if (!confirm(`「${task.content}」を元に戻しますか？`)) {
+      return;
+    }
+
+    restoreButton.disabled = true;
+    restoreButton.textContent = "復元中…";
+
+    const token = sessionStorage.getItem("iromiina_token");
+
+    try {
+      const response = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          action: "restoreTask",
+          token: token,
+          task: {
+            id: task.id
+          }
+        })
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        alert(result.message || "復元に失敗しました。");
+        return;
+      }
+
+      alert("業務を復元しました！");
+
+      const refreshResponse = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          action: "getInitialData",
+          token: token
+        })
+      });
+
+      const refreshData = await refreshResponse.json();
+
+      if (refreshData.success) {
+        showDashboard(refreshData.data);
+      } else {
+        alert("復元は完了しましたが、一覧の更新に失敗しました。");
+      }
+
+    } catch (error) {
+      alert("通信エラーが発生しました。");
+    } finally {
+      restoreButton.disabled = false;
+      restoreButton.textContent = "元に戻す";
+    }
+
+  });
+}
+
+list.appendChild(card);
+  });
+
 });
 
 document.getElementById("refreshButton").addEventListener("click", async () => {
