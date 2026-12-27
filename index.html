@@ -514,6 +514,7 @@ function showDashboard(data) {
   <button class="add-button" id="addTaskButton">＋ 業務を追加</button>
   <button class="refresh-button" id="refreshButton">↻ 更新</button>
   <button class="refresh-button" id="archiveListButton">アーカイブ一覧</button>
+  <button class="refresh-button" id="logoutButton">ログアウト</button>
 </div>
 
       <div id="taskList"></div>
@@ -693,6 +694,18 @@ if (canArchive) {
   document.getElementById("categoryFilter").addEventListener("change", renderTasks);
   document.getElementById("addTaskButton").addEventListener("click", () => {
   openTaskForm();
+});
+  document.getElementById("logoutButton").addEventListener("click", () => {
+
+  const confirmed = confirm("ログアウトしますか？");
+
+  if (!confirmed) return;
+
+  sessionStorage.removeItem("iromiina_token");
+  sessionStorage.removeItem("iromiina_user");
+
+  window.location.reload();
+
 });
   document.getElementById("archiveListButton").addEventListener("click", () => {
 
