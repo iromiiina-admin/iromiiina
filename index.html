@@ -560,124 +560,130 @@ function showDashboard(data) {
       return;
     }
 
-    filtered.forEach(task => {
-      const card = document.createElement("article");
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const deadline = task.deadline ? new Date(task.deadline) : null;
-      const overdue = deadline && deadline < today && task.status !== "完了";
+    
+filtered.forEach(task => {
+  const card = document.createElement("article");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const deadline = task.deadline ? new Date(task.deadline) : null;
+  const overdue = deadline && deadline < today && task.status !== "完了";
 
-      card.className = "task-card" + (overdue ? " overdue" : "");
+  card.className = "task-card" + (overdue ? " overdue" : "");
 
-      const title = document.createElement("h2");
-      title.textContent = task.content || "（内容未入力）";
-      card.appendChild(title);
+  const title = document.createElement("h2");
+  title.textContent = task.content || "（内容未入力）";
+  card.appendChild(title);
 
-      const status = document.createElement("span");
-      status.className = "status-label";
-      status.textContent = task.status || "";
-      card.appendChild(status);
+  const status = document.createElement("span");
+  status.className = "status-label";
+  status.textContent = task.status || "";
+  card.appendChild(status);
 
-      const info = document.createElement("div");
-      info.className = "task-info";
-      info.textContent =
-        `${task.classroom || ""} ／ ${task.category || ""}\n` +
-        `担当：${task.assignee || "未設定"}\n` +
-        `期限：${task.deadline || "未設定"}${overdue ? " ⚠ 期限超過" : ""}\n` +
-        `最終更新：${task.updatedAt || ""}（${task.updatedBy || ""}）`;
-      card.appendChild(info);
+  const info = document.createElement("div");
+  info.className = "task-info";
+  info.textContent =
+    `${task.classroom || ""} ／ ${task.category || ""}\n` +
+    `担当：${task.assignee || "未設定"}\n` +
+    `期限：${task.deadline || "未設定"}${overdue ? " ⚠ 期限超過" : ""}\n` +
+    `最終更新：${task.updatedAt || ""}（${task.updatedBy || ""}）`;
+  card.appendChild(info);
 
-      if (task.memo) {
-        const memo = document.createElement("div");
-        memo.className = "memo";
-        memo.textContent = task.memo;
-        card.appendChild(memo);
-      }
-
-      const editButton = document.createElement("button");
-      editButton.textContent = "編集";
-      editButton.className = "edit-button";
-      card.appendChild(editButton);
-      archiveButton.addEventListener("click", async () => {
-
-  const confirmed = confirm(
-    `「${task.content}」をアーカイブしますか？\n通常の一覧には表示されなくなります。`
-  );
-
-  if (!confirmed) return;
-
-  archiveButton.disabled = true;
-  archiveButton.textContent = "処理中…";
-
-  const token = sessionStorage.getItem("iromiina_token");
-
-  try {
-    const response = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        action: "archiveTask",
-        token: token,
-        task: {
-          id: task.id
-        }
-      })
-    });
-
-    const result = await response.json();
-
-    if (!result.success) {
-      alert(result.message || "アーカイブに失敗しました。");
-      return;
-    }
-
-    alert("アーカイブしました！");
-
-    const refreshResponse = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        action: "getInitialData",
-        token: token
-      })
-    });
-
-    const refreshData = await refreshResponse.json();
-
-    if (refreshData.success) {
-      showDashboard(refreshData.data);
-    } else {
-      alert("アーカイブは完了しましたが、一覧の更新に失敗しました。");
-    }
-
-  } catch (error) {
-    alert("通信エラーが発生しました。");
-  } finally {
-    archiveButton.disabled = false;
-    archiveButton.textContent = "アーカイブ";
+  if (task.memo) {
+    const memo = document.createElement("div");
+    memo.className = "memo";
+    memo.textContent = task.memo;
+    card.appendChild(memo);
   }
 
-});
-     editButton.addEventListener("click", () => {
-  openTaskForm(task);
-});
-      const canArchive =
-  user.role === "管理者" || task.assignee === user.name;
+  // 編集ボタン
+  const editButton = document.createElement("button");
+  editButton.textContent = "編集";
+  editButton.className = "edit-button";
+  card.appendChild(editButton);
 
-if (canArchive) {
-  const archiveButton = document.createElement("button");
-  archiveButton.textContent = "アーカイブ";
-  archiveButton.className = "edit-button";
-  archiveButton.style.marginLeft = "8px";
+  editButton.addEventListener("click", () => {
+    openTaskForm(task);
+  });
 
-  card.appendChild(archiveButton);
-}
-      list.appendChild(card);
+  // アーカイブボタン
+  const canArchive =
+    user.role === "管理者" || task.assignee === user.name;
+
+  if (canArchive) {
+    const archiveButton = document.createElement("button");
+    archiveButton.textContent = "アーカイブ";
+    archiveButton.className = "edit-button";
+    archiveButton.style.marginLeft = "8px";
+
+    card.appendChild(archiveButton);
+
+    archiveButton.addEventListener("click", async () => {
+      const confirmed = confirm(
+        `「${task.content}」をアーカイブしますか？\n通常の一覧には表示されなくなります。`
+      );
+
+      if (!confirmed) return;
+
+      archiveButton.disabled = true;
+      archiveButton.textContent = "処理中…";
+
+      const token = sessionStorage.getItem("iromiina_token");
+
+      try {
+        const response = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            action: "archiveTask",
+            token: token,
+            task: {
+              id: task.id
+            }
+          })
+        });
+
+        const result = await response.json();
+
+        if (!result.success) {
+          alert(result.message || "アーカイブに失敗しました。");
+          return;
+        }
+
+        alert("アーカイブしました！");
+
+        const refreshResponse = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            action: "getInitialData",
+            token: token
+          })
+        });
+
+        const refreshData = await refreshResponse.json();
+
+        if (refreshData.success) {
+          showDashboard(refreshData.data);
+        } else {
+          alert("アーカイブは完了しましたが、一覧の更新に失敗しました。");
+        }
+
+      } catch (error) {
+        alert("通信エラーが発生しました。");
+      } finally {
+        archiveButton.disabled = false;
+        archiveButton.textContent = "アーカイブ";
+      }
     });
+  }
+
+  list.appendChild(card);
+});
+
   }
 
   document.querySelectorAll(".filter-button").forEach(button => {
