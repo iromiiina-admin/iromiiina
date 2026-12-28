@@ -651,8 +651,6 @@ filtered.forEach(task => {
           return;
         }
 
-        alert("アーカイブしました！");
-
         const refreshResponse = await fetch(WORKER_URL, {
           method: "POST",
           headers: {
@@ -667,10 +665,11 @@ filtered.forEach(task => {
         const refreshData = await refreshResponse.json();
 
         if (refreshData.success) {
-          showDashboard(refreshData.data);
-        } else {
-          alert("アーカイブは完了しましたが、一覧の更新に失敗しました。");
-        }
+  showDashboard(refreshData.data);
+  alert("アーカイブしました！");
+} else {
+  alert("アーカイブは完了しましたが、一覧の更新に失敗しました。");
+}
 
       } catch (error) {
         alert("通信エラーが発生しました。");
