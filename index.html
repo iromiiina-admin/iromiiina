@@ -413,21 +413,23 @@ function showDashboard(data) {
 .refresh-button:hover,
 .refresh-button:active,
 .refresh-button:focus {
-  background: #E6DAD8;
-  color: #022337;
+  background: #1B718A;
+  color: #FFFFFF;
+  border-color: #1B718A;
 }
 
       .task-card {
-  background: white;
+  background: #FFFFFF;
   border: 1px solid #ddd;
-  border-left: 7px solid #F1931B;
-  border-radius: 16px;
+  border-left: 4px solid #F1931B;
+  border-radius: 12px;
   padding: 24px;
   margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(2, 35, 55, 0.04);
 }
 
       .task-card.overdue {
-        border-left-color: #d93636;
+        border-left-color: #F1931B;
       }
 
       .task-card h2 {
@@ -437,7 +439,7 @@ function showDashboard(data) {
 
       .status-label {
         display: inline-block;
-        background: #eee;
+        background: #F1E9E8;
         border-radius: 20px;
         padding: 7px 13px;
         margin-bottom: 14px;
@@ -451,12 +453,14 @@ function showDashboard(data) {
 }
 
       .memo {
-        background: #F1E9E8;
-        padding: 18px;
-        border-radius: 10px;
-        margin-top: 16px;
-        white-space: pre-wrap;
-      }
+  background: #F1E9E8;
+  border: 1px solid #ddd;
+  padding: 16px 18px;
+  border-radius: 8px;
+  margin-top: 16px;
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
 
       .task-actions {
         display: flex;
@@ -475,17 +479,19 @@ function showDashboard(data) {
 .edit-button {
   width: auto;
   margin: 18px 0 0;
-  padding: 12px 20px;
+  padding: 10px 20px;
   background: #F1E9E8;
   color: #022337;
+  border: 1px solid #F1E9E8;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .edit-button:hover {
-  background: #E6DAD8;
+  background: #F1931B;
+  color: #FFFFFF;
+  border-color: #F1931B;
 }
-
       .empty {
   background: white;
   padding: 30px;
@@ -858,7 +864,7 @@ filtered.forEach(task => {
             <button
               type="button"
               id="cancelPasswordForm"
-              style="background:#ddd;color:#333;margin-top:10px;"
+              style="background:#F1E9E8;color:#022337;margin-top:10px;"
             >
               キャンセル
             </button>
@@ -957,9 +963,9 @@ filtered.forEach(task => {
   archiveArea.innerHTML = `
     <div class="form-page">
       <div class="form-page-content">
-        <h2>アーカイブ一覧</h2>
-        <button type="button" id="backToDashboard"
-          style="background:#e9e9eb;color:#333;margin:10px 0 20px;">
+    <h2>アーカイブ一覧</h2>
+<button type="button" id="backToDashboard"
+  style="background:#F1E9E8;color:#022337;margin:10px 0 20px;">
           ← 一覧に戻る
         </button>
         <div id="archivedTaskList"></div>
@@ -1184,7 +1190,7 @@ function openTaskForm(editTask = null) {
 
           <button type="submit">${editTask ? "変更を保存" : "登録する"}</button>
           <button type="button" id="cancelTaskForm"
-            style="background:#ddd;color:#333;margin-top:10px;">
+            style="background:#F1E9E8;color:#022337;margin-top:10px;">
             キャンセル
           </button>
         </form>
