@@ -517,6 +517,9 @@ function showDashboard(data) {
   style="${user.role === "管理者" ? "" : "display:none;"}">
   アーカイブ一覧
 </button>
+    <button class="refresh-button" id="changePasswordButton">
+    パスワード変更
+  </button>
   <button class="refresh-button" id="logoutButton">ログアウト</button>
 </div>
 
@@ -730,6 +733,138 @@ filtered.forEach(task => {
   }
 
 });
+    document.getElementById("changePasswordButton").addEventListener("click", () => {
+
+    const formArea = document.createElement("div");
+    formArea.id = "passwordFormArea";
+
+    formArea.innerHTML = `
+      <div class="form-page">
+        <div class="form-page-content">
+          <h2>パスワード変更</h2>
+
+          <form id="changePasswordForm">
+
+            <label>現在のパスワード</label>
+            <input
+              id="currentPassword"
+              type="password"
+              autocomplete="current-password"
+              required
+            >
+
+            <label>新しいパスワード（8文字以上）</label>
+            <input
+              id="newPassword"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            >
+
+            <label>新しいパスワード（確認）</label>
+            <input
+              id="confirmPassword"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            >
+
+            <button type="submit">変更する</button>
+
+            <button
+              type="button"
+              id="cancelPasswordForm"
+              style="background:#ddd;color:#333;margin-top:10px;"
+            >
+              キャンセル
+            </button>
+
+          </form>
+        </div>
+      </div>
+    `;
+
+    document.querySelector(".dashboard").style.display = "none";
+    document.body.appendChild(formArea);
+
+        document.getElementById("cancelPasswordForm").addEventListener("click", () => {
+      formArea.remove();
+      document.querySelector(".dashboard").style.display = "block";
+    });
+
+    // パスワード変更処理
+    document.getElementById("changePasswordForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const currentPassword = document.getElementById("currentPassword").value;
+      const newPassword = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      const submitButton = event.target.querySelector('button[type="submit"]');
+
+      if (newPassword !== confirmPassword) {
+        alert("新しいパスワードが一致しません。");
+        return;
+      }
+
+      if (newPassword.length < 8) {
+        alert("新しいパスワードは8文字以上にしてください。");
+        return;
+      }
+
+      if (currentPassword === newPassword) {
+        alert("新しいパスワードは現在と異なるものにしてください。");
+        return;
+      }
+
+      if (!confirm("パスワードを変更しますか？")) {
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = "変更中…";
+
+      const token = sessionStorage.getItem("iromiina_token");
+
+      try {
+        const response = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            action: "changePassword",
+            token: token,
+            currentPassword: currentPassword,
+            newPassword: newPassword
+          })
+        });
+
+        const result = await response.json();
+
+        if (!result.success) {
+          alert(result.message || "パスワードの変更に失敗しました。");
+          return;
+        }
+
+        alert("パスワードを変更しました。\n新しいパスワードで再ログインしてください。");
+
+        sessionStorage.removeItem("iromiina_token");
+        sessionStorage.removeItem("iromiina_user");
+
+        window.location.reload();
+
+      } catch (error) {
+        alert("通信エラーが発生しました。");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "変更する";
+      }
+    });
+
+  });
   document.getElementById("archiveListButton").addEventListener("click", () => {
 
   const archivedTasks = data.archivedTasks || [];
