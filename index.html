@@ -609,8 +609,7 @@ filtered.forEach(task => {
   });
 
   // アーカイブボタン
-  const canArchive =
-    user.role === "管理者" || task.assignee === user.name;
+  const canArchive = user.role === "管理者";
 
   if (canArchive) {
     const archiveButton = document.createElement("button");
@@ -703,16 +702,32 @@ filtered.forEach(task => {
   document.getElementById("addTaskButton").addEventListener("click", () => {
   openTaskForm();
 });
-  document.getElementById("logoutButton").addEventListener("click", () => {
+  document.getElementById("logoutButton").addEventListener("click", async () => {
 
   const confirmed = confirm("ログアウトしますか？");
 
   if (!confirmed) return;
 
-  sessionStorage.removeItem("iromiina_token");
-  sessionStorage.removeItem("iromiina_user");
+  const token = sessionStorage.getItem("iromiina_token");
 
-  window.location.reload();
+  try {
+    await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        action: "logout",
+        token: token
+      })
+    });
+  } catch (error) {
+    console.error("ログアウト通信エラー:", error);
+  } finally {
+    sessionStorage.removeItem("iromiina_token");
+    sessionStorage.removeItem("iromiina_user");
+    window.location.reload();
+  }
 
 });
   document.getElementById("archiveListButton").addEventListener("click", () => {
