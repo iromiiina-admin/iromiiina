@@ -513,7 +513,10 @@ function showDashboard(data) {
 <div class="actions">
   <button class="add-button" id="addTaskButton">＋ 業務を追加</button>
   <button class="refresh-button" id="refreshButton">↻ 更新</button>
-  <button class="refresh-button" id="archiveListButton">アーカイブ一覧</button>
+  <button class="refresh-button" id="archiveListButton"
+  style="${user.role === "管理者" ? "" : "display:none;"}">
+  アーカイブ一覧
+</button>
   <button class="refresh-button" id="logoutButton">ログアウト</button>
 </div>
 
