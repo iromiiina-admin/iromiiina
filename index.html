@@ -11,15 +11,15 @@
     }
 
     body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #f4f5f7;
-      font-family: sans-serif;
-      color: #333;
-    }
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #F1E9E8;
+  font-family: sans-serif;
+  color: #022337;
+}
  body:not(.ready) .login-box {
   display: none;
 }
@@ -50,7 +50,7 @@ body.ready .loading-screen {
     .subtitle {
       margin-bottom: 32px;
       text-align: center;
-      color: #888;
+      color: #1B718A;
       font-size: 14px;
     }
 
@@ -69,20 +69,20 @@ body.ready .loading-screen {
     }
 
     button {
-      width: 100%;
-      margin-top: 28px;
-      padding: 14px;
-      border: none;
-      border-radius: 8px;
-      background: #FF6E00;
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-    }
+  width: 100%;
+  margin-top: 28px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #F1931B;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
 
-    button:hover {
-      background: #E65F00;
-    }
+button:hover {
+  background: #1B718A;
+}
     .loading-screen {
   position: fixed;
   inset: 0;
@@ -91,7 +91,7 @@ body.ready .loading-screen {
   justify-content: center;
   align-items: center;
   gap: 16px;
-  background: #f4f5f7;
+  background: #F1E9E8;
   z-index: 9999;
 }
 
@@ -99,7 +99,7 @@ body.ready .loading-screen {
   width: 38px;
   height: 38px;
   border: 4px solid #ddd;
-  border-top-color: #FF6E00;
+  border-top-color: #F1931B;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -135,7 +135,7 @@ body.ready .loading-screen {
       margin-top: 18px;
       text-align: center;
       font-size: 12px;
-      color: #999;
+      color: #1B718A;
     ">
       パスワードを忘れた場合は管理者までご連絡ください。
     </p>
@@ -252,12 +252,12 @@ function showDashboard(data) {
   document.body.innerHTML = `
     <style>
       body {
-        display: block;
-        min-height: 100vh;
-        background: #f4f5f7;
-        color: #333;
-        font-family: sans-serif;
-      }
+  display: block;
+  min-height: 100vh;
+  background: #F1E9E8;
+  color: #022337;
+  font-family: sans-serif;
+}
 
       .dashboard {
         width: min(100%, 1100px);
@@ -265,6 +265,56 @@ function showDashboard(data) {
         padding: 28px 20px 60px;
       }
 
+      .dashboard {
+      color: #022337;
+      }
+      .dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dashboard-header h1 {
+  margin-top: 0;
+}
+
+.account-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.account-actions button {
+  width: auto;
+  margin: 0;
+  padding: 6px 0;
+  background: transparent;
+  color: #1B718A;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.account-actions button:hover {
+  background: transparent;
+  color: #F1931B;
+}
+
+@media (max-width: 600px) {
+  .dashboard-header {
+    gap: 8px;
+  }
+
+  .account-actions {
+    gap: 10px;
+  }
+
+  .account-actions button {
+    font-size: 12px;
+  }
+}
       .dashboard h1 {
         text-align: left;
         font-size: 28px;
@@ -272,8 +322,8 @@ function showDashboard(data) {
       }
 
       .welcome {
-        color: #777;
-        margin-bottom: 24px;
+       color: #1B718A;
+       margin-bottom: 24px;
       }
 
       .filters {
@@ -283,22 +333,23 @@ function showDashboard(data) {
         margin-bottom: 24px;
       }
 
-      .filter-button {
-        width: auto;
-        margin: 0;
-        padding: 12px 18px;
-        background: white;
-        color: #FF6E00;
-        border: 1px solid #ddd;
-        border-radius: 10px;
-        font-size: 16px;
-      }
+    .filter-button {
+  width: auto;
+  margin: 0;
+  padding: 12px 18px;
+  background: white;
+  color: #1B718A;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
+}
 
-      .filter-button.active {
-        background: #FFF0E5;
-        border-color: #FF6E00;
-        font-weight: bold;
-      }
+.filter-button.active {
+  background: #F1E9E8;
+  border-color: #F1931B;
+  color: #022337;
+  font-weight: bold;
+}
 
       .selects {
         display: grid;
@@ -321,7 +372,6 @@ function showDashboard(data) {
   gap: 10px;
   margin-bottom: 24px;
 }
-
 .actions button {
   width: auto;
   margin: 0;
@@ -338,48 +388,43 @@ function showDashboard(data) {
 
   .actions button {
     width: 100%;
+    margin: 0;
     padding: 12px 6px;
     font-size: 13px;
     white-space: nowrap;
   }
 }
-
-      .actions button {
-        width: auto;
-        margin: 0;
-        padding: 13px 18px;
-      }
-
       .add-button {
-        background: #FF6E00;
-      }
+  background: #F1931B;
+}
 
-      .refresh-button {
-        background: #e9e9eb;
-        color: #333;
-      }
+     .refresh-button {
+  background: #F1E9E8;
+  color: #022337;
+}
 
-     .refresh-button:disabled {
-       background: #e9e9eb;
-       color: #333;
-       opacity: 1;
-       cursor: wait;
-      }
-      .refresh-button:hover,
-      .refresh-button:active,
-      .refresh-button:focus {
-        background: #e9e9eb;
-        color: #333;
-      }
+.refresh-button:disabled {
+  background: #F1E9E8;
+  color: #022337;
+  opacity: 1;
+  cursor: wait;
+}
+
+.refresh-button:hover,
+.refresh-button:active,
+.refresh-button:focus {
+  background: #E6DAD8;
+  color: #022337;
+}
 
       .task-card {
-        background: white;
-        border: 1px solid #ddd;
-        border-left: 7px solid #FF6E00;
-        border-radius: 16px;
-        padding: 24px;
-        margin-bottom: 16px;
-      }
+  background: white;
+  border: 1px solid #ddd;
+  border-left: 7px solid #F1931B;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
 
       .task-card.overdue {
         border-left-color: #d93636;
@@ -400,13 +445,13 @@ function showDashboard(data) {
       }
 
       .task-info {
-        color: #777;
-        line-height: 1.9;
-        font-size: 15px;
-      }
+  color: #1B718A;
+  line-height: 1.9;
+  font-size: 15px;
+}
 
       .memo {
-        background: #f5f5f5;
+        background: #F1E9E8;
         padding: 18px;
         border-radius: 10px;
         margin-top: 16px;
@@ -420,34 +465,34 @@ function showDashboard(data) {
       }
 
       .task-actions button {
-        width: auto;
-        margin: 0;
-        background: #e9e9eb;
-        color: #333;
-        padding: 12px 18px;
-      }
-    
-      .edit-button {
-       width: auto;
-       margin: 18px 0 0;
-       padding: 12px 20px;
-       background: #e9e9eb;
-       color: #333;
-       border-radius: 8px;
-       font-size: 15px;
-      }
+  width: auto;
+  margin: 0;
+  background: #F1E9E8;
+  color: #022337;
+  padding: 12px 18px;
+}
 
-      .edit-button:hover {
-       background: #ddd;
-      }
+.edit-button {
+  width: auto;
+  margin: 18px 0 0;
+  padding: 12px 20px;
+  background: #F1E9E8;
+  color: #022337;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.edit-button:hover {
+  background: #E6DAD8;
+}
 
       .empty {
-        background: white;
-        padding: 30px;
-        border-radius: 12px;
-        color: #777;
-        text-align: center;
-      }
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  color: #1B718A;
+  text-align: center;
+}
 
       @media (max-width: 600px) {
         .dashboard {
@@ -468,7 +513,7 @@ function showDashboard(data) {
   width: 100%;
   min-height: 100vh;
   padding: 24px 16px 50px;
-  background: #f4f5f7;
+  background: #F1E9E8;
 }
 
 .form-page-content {
@@ -512,11 +557,20 @@ function showDashboard(data) {
 }
     </style>
 
-    <main class="dashboard">
-      <h1>イロミーナβ</h1>
-      <p class="welcome">
-        こんにちは、${escapeHTML(user.name || "")} さん
-      </p>
+        <main class="dashboard">
+      <div class="dashboard-header">
+        <div>
+          <h1>イロミーナβ</h1>
+          <p class="welcome">
+            こんにちは、${escapeHTML(user.name || "")} さん
+          </p>
+        </div>
+
+        <div class="account-actions">
+          <button id="changePasswordButton">パスワード変更</button>
+          <button id="logoutButton">ログアウト</button>
+        </div>
+      </div>
 
       <div class="filters">
         <button class="filter-button active" data-filter="すべて">すべて</button>
@@ -543,16 +597,12 @@ function showDashboard(data) {
       </div>
 
 <div class="actions">
-  <button class="add-button" id="addTaskButton">＋ 業務を追加</button>
+  <button class="add-button" id="addTaskButton">＋ 業務追加</button>
   <button class="refresh-button" id="refreshButton">↻ 更新</button>
   <button class="refresh-button" id="archiveListButton"
-  style="${user.role === "管理者" ? "" : "display:none;"}">
-  アーカイブ一覧
-</button>
-    <button class="refresh-button" id="changePasswordButton">
-    パスワード変更
+    style="${user.role === "管理者" ? "" : "display:none;"}">
+    アーカイブ一覧
   </button>
-  <button class="refresh-button" id="logoutButton">ログアウト</button>
 </div>
 
       <div id="taskList"></div>
@@ -949,8 +999,7 @@ filtered.forEach(task => {
       `アーカイブ者：${task.archivedBy || ""}`;
 card.appendChild(info);
 
-const canRestore =
-  user.role === "管理者" || task.archivedBy === user.name;
+const canRestore = user.role === "管理者";
 
 if (canRestore) {
   const restoreButton = document.createElement("button");
