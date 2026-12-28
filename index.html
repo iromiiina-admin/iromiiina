@@ -316,10 +316,33 @@ function showDashboard(data) {
       }
 
       .actions {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 24px;
-      }
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.actions button {
+  width: auto;
+  margin: 0;
+  padding: 13px 18px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .actions button {
+    width: 100%;
+    padding: 12px 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
 
       .actions button {
         width: auto;
