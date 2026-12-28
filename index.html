@@ -863,7 +863,8 @@ list.appendChild(card);
 
 document.getElementById("refreshButton").addEventListener("click", async () => {
   const token = sessionStorage.getItem("iromiina_token");
-    const button = document.getElementById("refreshButton");
+  const button = document.getElementById("refreshButton");
+
   button.disabled = true;
   button.textContent = "更新中…";
 
@@ -882,6 +883,24 @@ document.getElementById("refreshButton").addEventListener("click", async () => {
     const result = await response.json();
 
     if (!result.success) {
+      if (
+        result.message &&
+        (
+          result.message.includes("パスワードが変更されました") ||
+          result.message.includes("有効期限が切れました") ||
+          result.message.includes("ログインしてください") ||
+          result.message.includes("このアカウントは利用できません")
+        )
+      ) {
+        alert(result.message + "\nログイン画面に戻ります。");
+
+        sessionStorage.removeItem("iromiina_token");
+        sessionStorage.removeItem("iromiina_user");
+
+        window.location.reload();
+        return;
+      }
+
       alert(result.message || "更新に失敗しました。");
       return;
     }
@@ -895,7 +914,6 @@ document.getElementById("refreshButton").addEventListener("click", async () => {
     button.textContent = "↻ 更新";
   }
 });
-
 function openTaskForm(editTask = null) {
   const formArea = document.createElement("div");
   formArea.id = "taskFormArea";
