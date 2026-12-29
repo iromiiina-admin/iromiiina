@@ -428,6 +428,11 @@ function showDashboard(data) {
   border-color: #1B718A;
 }
 
+.refresh-button:disabled {
+  background: #1B718A;
+  color: #FFFFFF;
+  opacity: 1;
+}
       .task-card {
   background: #FFFFFF;
   border: 1px solid #ddd;
@@ -1170,6 +1175,7 @@ document.getElementById("refreshButton").addEventListener("click", async () => {
   } finally {
     button.disabled = false;
     button.textContent = "↻ 更新";
+    button.blur();
   }
 });
 function openTaskForm(editTask = null) {
