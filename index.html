@@ -640,7 +640,9 @@ function showDashboard(data) {
     document.getElementById("count-done").textContent = counts["完了"];
 
     const filtered = tasks.filter(task => {
-      if (currentFilter === "自分の担当" && task.assignee !== user.name) return false;
+      if (currentFilter === "自分の担当" &&
+    task.assignee !== user.name &&
+    task.assignee !== "全員") return false;
       if (["未対応", "対応中", "完了"].includes(currentFilter) &&
           task.status !== currentFilter) return false;
       if (classroom && task.classroom !== classroom) return false;
@@ -1174,9 +1176,9 @@ function openTaskForm(editTask = null) {
           <label>業務内容</label>
           <input id="newContent" value="${escapeHTML(editTask?.content || "")}" required>
           
-          <label>担当者</label>
+                    <label>担当者</label>
           <select id="newAssignee" required>
-            <option value="">選択してください</option>
+            <option value="全員" ${editTask?.assignee === "全員" ? "selected" : ""}>全員</option>
             ${(data.teachers || []).map(teacher =>
   `<option value="${escapeHTML(teacher.name)}" ${editTask?.assignee === teacher.name ? "selected" : ""}>${escapeHTML(teacher.name)}</option>`
 ).join("")}
