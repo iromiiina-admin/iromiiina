@@ -686,8 +686,8 @@ filtered.forEach(task => {
   const info = document.createElement("div");
   info.className = "task-info";
   info.textContent =
-  `${task.classroom || ""} ／ ${task.category || ""}　担当：${task.assignee || "未設定"}\n` +
-  `期限：${task.deadline || "未設定"}${overdue ? " ⚠ 期限超過" : ""}\n` +
+  `${task.classroom || ""} [ ${task.category || ""} ]　担当：${task.assignee || "未設定"}\n` +
+  `期限：${task.deadline.replace(/-/g, "/") : "未設定"}${overdue ? " ⚠ 期限超過" : ""}\n` +
   `最終更新：${task.updatedAt || ""}（${task.updatedBy || ""}）`;
   card.appendChild(info);
 
