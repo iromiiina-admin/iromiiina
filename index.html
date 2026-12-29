@@ -408,32 +408,31 @@ function showDashboard(data) {
   color: #FFFFFF;
 }
 
-     .refresh-button {
+  .refresh-button {
   background: #F1E9E8;
   color: #022337;
 }
 
 .refresh-button:disabled {
-  background: #F1E9E8;
-  color: #022337;
+  background: #1B718A;
+  color: #FFFFFF;
   opacity: 1;
   cursor: wait;
 }
 
-.refresh-button:hover,
-.refresh-button:active,
-.refresh-button:focus {
+.refresh-button:active {
   background: #1B718A;
   color: #FFFFFF;
-  border-color: #1B718A;
 }
 
-.refresh-button:disabled {
-  background: #1B718A;
-  color: #FFFFFF;
-  opacity: 1;
+@media (hover: hover) {
+  .refresh-button:hover {
+    background: #1B718A;
+    color: #FFFFFF;
+  }
 }
-      .task-card {
+
+.task-card {
   background: #FFFFFF;
   border: 1px solid #ddd;
   border-left: 4px solid #F1931B;
