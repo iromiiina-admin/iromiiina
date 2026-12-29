@@ -691,10 +691,34 @@ filtered.forEach(task => {
   `最終更新：${task.updatedAt || ""}（${task.updatedBy || ""}）`;
   card.appendChild(info);
 
-  if (task.memo) {
+    if (task.memo) {
     const memo = document.createElement("div");
     memo.className = "memo";
-    memo.textContent = task.memo;
+
+    const urlPattern = /(https?:\/\/[^\s]+)/g;
+    const parts = task.memo.split(urlPattern);
+
+    parts.forEach(part => {
+      if (/^https?:\/\//.test(part)) {
+        try {
+          const url = new URL(part);
+
+          if (url.protocol === "http:" || url.protocol === "https:") {
+            const link = document.createElement("a");
+            link.href = url.href;
+            link.textContent = part;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            memo.appendChild(link);
+          }
+        } catch (error) {
+          memo.appendChild(document.createTextNode(part));
+        }
+      } else {
+        memo.appendChild(document.createTextNode(part));
+      }
+    });
+
     card.appendChild(memo);
   }
 
